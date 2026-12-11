@@ -1,0 +1,171 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Toutes les heures": {
+      "main": [
+        [
+          {
+            "node": "Générer les alertes (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer les alertes (API)": {
+      "main": [
+        [
+          {
+            "node": "Nouvelles alertes ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nouvelles alertes ?": {
+      "main": [
+        [
+          {
+            "node": "Notifier (canal à choisir)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rien à signaler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-10T10:11:29.274Z",
+  "id": "XceHYF1Pe2fmXewE",
+  "isArchived": false,
+  "meta": null,
+  "name": "PUBLICITÉ — Alertes de performance",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "a5a694c3-9bed-4253-af50-3298f054b658",
+      "name": "Toutes les heures",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PUBLICITE_API_URL }}/api/v1/webhooks/n8n/alerts/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "128fc9f7-2787-4c6f-9f53-1535b1b01417",
+      "name": "Générer les alertes (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -320,
+        192
+      ],
+      "retryOnFail": true,
+      "notes": "Credential « HTTP Header Auth » : Name = Authorization, Value = Bearer <N8N_CALLBACK_SECRET>."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.created }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "64981601-897d-444f-b8dd-e7ec2fa10291",
+      "name": "Nouvelles alertes ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        192
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1a5c8e26-02d8-4890-bd2f-bf5728543518",
+      "name": "Notifier (canal à choisir)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        160,
+        112
+      ],
+      "notes": "Point d'extension : $json.alerts contient advertiserUserId, type et message de chaque nouvelle alerte. Brancher ici l'email / Slack / push une fois le canal validé avec le client (CDC §5.1 : « alertes automatiques aux équipes humaines »)."
+    },
+    {
+      "parameters": {},
+      "id": "1b2a3a37-2133-4cfa-8c3d-ec390924ed88",
+      "name": "Rien à signaler",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        160,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "repo_name": "n8n_workflows",
+  "repo_owner": "Gbessaya-joseph",
+  "repo_path": "Gbessaya-joseph/n8n_workflows",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-10T10:11:29.274Z",
+      "createdAt": "2026-12-10T10:11:29.274Z",
+      "role": "workflow:owner",
+      "workflowId": "XceHYF1Pe2fmXewE",
+      "projectId": "gGkJ26SwMiOwivnN"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-10T10:11:29.274Z",
+  "versionId": "1854182a-07b0-4d04-85b5-3c7bb82c007a"
+}
